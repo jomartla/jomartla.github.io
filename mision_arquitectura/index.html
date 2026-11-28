@@ -3,377 +3,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terminal de Ciberseguridad: Reconstrucción de Código</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Misión 1: Reconstruyendo la Arquitectura</title>
     <style>
-        /* Estilos base de terminal */
+        /* Estilos generales y estética terminal */
         body {
-            background-color: #030a03; /* Fondo negro verdoso oscuro */
-            color: #00FF41; /* Verde Neón */
+            background-color: #0A140F;
+            color: #00FF41;
             font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
         }
 
-        /* Efecto Scanlines de monitor antiguo */
-        .scanlines {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(
-                to bottom,
-                rgba(255,255,255,0),
-                rgba(255,255,255,0) 50%,
-                rgba(0,0,0,0.15) 50%,
-                rgba(0,0,0,0.15)
-            );
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 50;
+        h2 {
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
         }
 
-        /* Utilidades de Neón */
-        .neon-text {
-            text-shadow: 0 0 5px #00FF41, 0 0 10px #00FF41;
+        .game-container {
+            display: flex;
+            gap: 40px;
+            max-width: 900px;
+            width: 100%;
+            justify-content: space-between;
         }
-        .neon-border {
+
+        /* Panel de fichas y panel de definiciones */
+        .draggables, .dropzones {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .draggables {
+            max-width: 200px;
+        }
+
+        /* Fichas arrastrables */
+        .draggable {
+            background-color: rgba(10, 20, 15, 0.95);
             border: 1px solid #00FF41;
-            box-shadow: 0 0 5px rgba(0, 255, 65, 0.4), inset 0 0 5px rgba(0, 255, 65, 0.2);
-        }
-        .neon-bg-hover:hover {
-            background-color: rgba(0, 255, 65, 0.2);
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6), inset 0 0 10px rgba(0, 255, 65, 0.4);
-        }
-
-        /* Elementos Arrastrables */
-        .draggable-item {
-            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+            padding: 12px;
+            text-align: center;
             cursor: grab;
-            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
             user-select: none;
-            touch-action: none; /* Previene scroll en móviles al arrastrar */
+            font-weight: bold;
+            font-size: 15px;
+            transition: transform 0.1s;
         }
-        .draggable-item:active {
+
+        .draggable:active {
             cursor: grabbing;
+            transform: scale(0.98);
         }
-        .draggable-item.locked {
-            cursor: not-allowed;
-            background-color: rgba(0, 255, 65, 0.2);
-            box-shadow: 0 0 10px #00FF41, inset 0 0 5px #00FF41;
-            border: 1px solid #00FF41;
-            pointer-events: none;
-            margin: 0 !important;
-            height: 100%;
+
+        /* Zonas de caída */
+        .dropzone-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0, 255, 65, 0.02);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 255, 65, 0.1);
+        }
+
+        .dropzone {
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px dashed #00FF41;
+            border-radius: 4px;
+            min-height: 46px;
+            min-width: 140px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        /* Zonas de Caída (Dropzones) */
-        .dropzone {
-            background-color: rgba(0, 255, 65, 0.02);
-            border: 1px dashed #00FF41;
-            transition: all 0.3s ease;
-        }
-        .dropzone.drag-over {
-            background-color: rgba(0, 255, 65, 0.15);
+        .dropzone.over {
+            background-color: rgba(0, 255, 65, 0.2);
             border: 2px solid #00FF41;
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
         }
+
         .dropzone.correct {
-            border: 1px solid #00FF41;
-            background-color: rgba(0, 255, 65, 0.08);
-            box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.2);
+            border: none;
+            background: transparent;
         }
 
-        /* Animación de Error */
-        .error-shake {
-            animation: shake 0.4s ease-in-out, flash-red 0.4s;
+        .definition {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #b0e5c1;
         }
+
+        /* Animación de error (vibración y rojo) */
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-10px); }
-            40%, 80% { transform: translateX(10px); }
-        }
-        @keyframes flash-red {
-            0%, 100% { border-color: #00FF41; box-shadow: 0 0 5px #00FF41; color: #00FF41;}
-            50% { border-color: #ff003c; box-shadow: 0 0 20px #ff003c, inset 0 0 10px #ff003c; color: #ff003c; background-color: rgba(255, 0, 60, 0.2);}
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
         }
 
-        /* Animación de Éxito Final */
-        @keyframes fade-in-up {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .flash-red {
+            border-color: #FF003C !important;
+            box-shadow: 0 0 10px rgba(255, 0, 60, 0.8) !important;
+            color: #FF003C !important;
+            animation: shake 0.4s ease-in-out;
         }
-        .animate-success {
-            animation: fade-in-up 0.8s ease-out forwards;
+
+        /* Overlay superpuesto de victoria */
+        #overlay-exito {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mensaje-exito {
+            background-color: rgba(10, 20, 15, 0.95);
+            border: 2px solid #00FF41;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.6);
+            color: #00FF41;
+            text-align: center;
+            z-index: 9999;
+            max-width: 80%;
+        }
+
+        #mensaje-exito h3 {
+            margin-top: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+
+        #mensaje-exito strong {
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px #00FF41;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center py-10 relative">
-    <div class="scanlines"></div>
+<body>
 
-    <!-- Header -->
-    <header class="z-10 text-center mb-8 px-4">
-        <h1 class="text-3xl md:text-4xl font-bold neon-text mb-2">>_ RECONSTRUCCIÓN_DE_NÚCLEO.sh</h1>
-        <p class="text-sm md:text-base opacity-80">EMPAREJE LOS CONCEPTOS DE JAVA PARA ESTABILIZAR LA ARQUITECTURA</p>
-    </header>
+    <h2>Auditoría: Jerarquía de Clases</h2>
 
-    <!-- Game Container -->
-    <main class="flex flex-col md:flex-row gap-8 w-full max-w-6xl z-10 px-4">
-        
-        <!-- Left Column: Draggable Concepts -->
-        <section class="w-full md:w-1/3 flex flex-col gap-4" id="concepts-container">
-            <h2 class="text-lg font-bold border-b border-[#00FF41] pb-2 mb-2 neon-text">>_ ENTIDADES_DISPONIBLES</h2>
-            <!-- Draggable items using Data ID to match -->
-            <div class="draggable-item neon-border p-4 rounded text-center font-bold text-lg neon-bg-hover" draggable="true" data-id="1">extends</div>
-            <div class="draggable-item neon-border p-4 rounded text-center font-bold text-lg neon-bg-hover" draggable="true" data-id="2">Superclase</div>
-            <div class="draggable-item neon-border p-4 rounded text-center font-bold text-lg neon-bg-hover" draggable="true" data-id="3">protected</div>
-            <div class="draggable-item neon-border p-4 rounded text-center font-bold text-lg neon-bg-hover" draggable="true" data-id="4">private</div>
-        </section>
+    <div class="game-container">
+        <!-- Panel Izquierdo: Conceptos Arrastrables con Distractores -->
+        <div class="draggables" id="draggables-container">
+            <div class="draggable" draggable="true" data-match="1">extends</div>
+            <div class="draggable" draggable="true" data-match="2">Superclase</div>
+            <div class="draggable" draggable="true" data-match="3">protected</div>
+            <div class="draggable" draggable="true" data-match="4">private</div>
+            <div class="draggable" draggable="true" data-match="x">public</div> <!-- Distractor -->
+            <div class="draggable" draggable="true" data-match="y">implements</div> <!-- Distractor -->
+        </div>
 
-        <!-- Right Column: Dropzones (Definitions) -->
-        <section class="w-full md:w-2/3 flex flex-col gap-4">
-            <h2 class="text-lg font-bold border-b border-[#00FF41] pb-2 mb-2 neon-text">>_ MEMORIA_DEL_SISTEMA [Definiciones]</h2>
-            
-            <!-- Target 1 -->
-            <div class="dropzone flex flex-col sm:flex-row items-stretch p-3 md:p-4 rounded gap-4" data-id="1">
-                <div class="drop-slot w-full sm:w-1/3 min-h-[3.5rem] border border-dashed border-[#00aa22] rounded flex items-center justify-center bg-black bg-opacity-60 relative overflow-hidden"></div>
-                <div class="w-full sm:w-2/3 text-sm flex items-center">Palabra reservada en Java que crea una subclase que hereda de una superclase (ej. public class MessagePost extends Post)</div>
+        <!-- Panel Derecho: Zonas de definición de POO Avanzada[cite: 5] -->
+        <div class="dropzones">
+            <div class="dropzone-container">
+                <div class="dropzone" data-target="1"></div>
+                <div class="definition">Palabra reservada en Java que crea una subclase que hereda de una superclase.</div>
             </div>
-            
-            <!-- Target 2 -->
-            <div class="dropzone flex flex-col sm:flex-row items-stretch p-3 md:p-4 rounded gap-4" data-id="2">
-                <div class="drop-slot w-full sm:w-1/3 min-h-[3.5rem] border border-dashed border-[#00aa22] rounded flex items-center justify-center bg-black bg-opacity-60 relative overflow-hidden"></div>
-                <div class="w-full sm:w-2/3 text-sm flex items-center">Clase base (Post) que agrupa atributos y métodos comunes para evitar duplicar código en el sistema.</div>
+            <div class="dropzone-container">
+                <div class="dropzone" data-target="2"></div>
+                <div class="definition">Clase base (Post) que agrupa atributos y métodos comunes para evitar duplicar código.</div>
             </div>
-
-            <!-- Target 3 -->
-            <div class="dropzone flex flex-col sm:flex-row items-stretch p-3 md:p-4 rounded gap-4" data-id="3">
-                <div class="drop-slot w-full sm:w-1/3 min-h-[3.5rem] border border-dashed border-[#00aa22] rounded flex items-center justify-center bg-black bg-opacity-60 relative overflow-hidden"></div>
-                <div class="w-full sm:w-2/3 text-sm flex items-center">Modificador de acceso que permite a las subclases acceder y modificar directamente los atributos de la clase padre.</div>
+            <div class="dropzone-container">
+                <div class="dropzone" data-target="3"></div>
+                <div class="definition">Modificador de acceso que permite a las subclases acceder directamente a los atributos de la clase padre.</div>
             </div>
-
-            <!-- Target 4 -->
-            <div class="dropzone flex flex-col sm:flex-row items-stretch p-3 md:p-4 rounded gap-4" data-id="4">
-                <div class="drop-slot w-full sm:w-1/3 min-h-[3.5rem] border border-dashed border-[#00aa22] rounded flex items-center justify-center bg-black bg-opacity-60 relative overflow-hidden"></div>
-                <div class="w-full sm:w-2/3 text-sm flex items-center">Modificador que bloquea el acceso directo desde otras clases, obligando a las subclases a utilizar métodos getter para leer los datos.</div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Success Message Panel -->
-    <div id="success-panel" class="hidden mt-10 w-full max-w-4xl px-4 z-10">
-        <div class="neon-border bg-black bg-opacity-80 p-6 rounded text-center animate-success">
-            <h3 class="text-xl md:text-2xl font-bold mb-4">[[ SISTEMA RESTAURADO ]]</h3>
-            <p class="mb-4">¡Arquitectura estabilizada! El núcleo vuelve a reconocer la jerarquía de herencia.</p>
-            <div class="inline-block border border-[#00FF41] px-6 py-3 bg-[#00FF41] bg-opacity-20 text-xl font-bold neon-text">
-                CÓDIGO DE ANULACIÓN DESBLOQUEADO: <span class="text-white">EXTENDS</span>
+            <div class="dropzone-container">
+                <div class="dropzone" data-target="4"></div>
+                <div class="definition">Modificador que bloquea el acceso directo desde otras clases, obligando a usar métodos getter.</div>
             </div>
         </div>
     </div>
 
-    <!-- Logic Script -->
+    <!-- Mensaje final superpuesto -->
+    <div id="overlay-exito">
+        <div id="mensaje-exito">
+            <h3>¡Arquitectura estabilizada!</h3>
+            <p>El núcleo vuelve a reconocer la jerarquía de herencia.</p>
+            <br>
+            <p>CÓDIGO DE ANULACIÓN: <strong>EXTENDS</strong></p>
+        </div>
+    </div>
+
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const draggables = document.querySelectorAll('.draggable-item');
-            const dropzones = document.querySelectorAll('.dropzone');
-            const successPanel = document.getElementById('success-panel');
-            
-            const totalItems = 4;
-            let correctCount = 0;
-            
-            // --- LÓGICA DRAG & DROP (HTML5 Mouse) ---
-            let draggedItem = null;
-            let originalParent = null;
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+        let correctCount = 0;
+        const totalMatches = 4; // Solo 4 son correctos (hay 2 distractores)
 
-            draggables.forEach(draggable => {
-                draggable.addEventListener('dragstart', function(e) {
-                    draggedItem = this;
-                    originalParent = this.parentNode;
-                    e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
-                    setTimeout(() => this.style.opacity = '0.5', 0);
-                });
-
-                draggable.addEventListener('dragend', function() {
-                    setTimeout(() => {
-                        this.style.opacity = '1';
-                        draggedItem = null;
-                    }, 0);
-                });
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
             });
 
-            dropzones.forEach(zone => {
-                zone.addEventListener('dragover', function(e) {
-                    e.preventDefault(); // Permite que se pueda soltar
-                });
-
-                zone.addEventListener('dragenter', function(e) {
-                    e.preventDefault();
-                    if(!this.classList.contains('correct')) {
-                        this.classList.add('drag-over');
-                    }
-                });
-
-                zone.addEventListener('dragleave', function() {
-                    this.classList.remove('drag-over');
-                });
-
-                zone.addEventListener('drop', function(e) {
-                    e.preventDefault();
-                    this.classList.remove('drag-over');
-                    
-                    if (this.classList.contains('correct') || !draggedItem) return;
-
-                    const dropId = this.getAttribute('data-id');
-                    const dragId = draggedItem.getAttribute('data-id');
-
-                    if (dropId === dragId) {
-                        handleCorrectDrop(this, draggedItem);
-                    } else {
-                        handleIncorrectDrop(draggedItem);
-                    }
-                });
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
             });
+        });
 
-
-            // --- LÓGICA DRAG & DROP (Táctil para Móviles) ---
-            let touchItem = null;
-
-            draggables.forEach(draggable => {
-                draggable.addEventListener('touchstart', handleTouchStart, {passive: false});
-                draggable.addEventListener('touchmove', handleTouchMove, {passive: false});
-                draggable.addEventListener('touchend', handleTouchEnd);
-            });
-
-            function handleTouchStart(e) {
-                if(this.getAttribute('draggable') === 'false') return;
-                touchItem = this;
-                originalParent = this.parentNode;
-                
-                // Preparar elemento para moverse libremente por la pantalla
-                const rect = this.getBoundingClientRect();
-                this.style.width = rect.width + 'px';
-                this.style.height = rect.height + 'px';
-                this.style.position = 'fixed';
-                this.style.zIndex = 1000;
-                
-                moveAt(e.touches[0].clientX, e.touches[0].clientY);
-            }
-
-            function moveAt(clientX, clientY) {
-                touchItem.style.left = clientX - touchItem.offsetWidth / 2 + 'px';
-                touchItem.style.top = clientY - touchItem.offsetHeight / 2 + 'px';
-            }
-
-            function handleTouchMove(e) {
-                if(!touchItem) return;
-                e.preventDefault(); // Prevenir el scroll de la página al arrastrar
-                moveAt(e.touches[0].clientX, e.touches[0].clientY);
-                
-                // Ocultar temporalmente para saber sobre qué elemento estamos pasando
-                touchItem.style.pointerEvents = 'none';
-                let elemBelow = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-                touchItem.style.pointerEvents = 'auto';
-                
-                // Gestionar efecto hover táctil en zonas de caída
-                dropzones.forEach(z => z.classList.remove('drag-over'));
-                if(elemBelow) {
-                    let dropzone = elemBelow.closest('.dropzone');
-                    if(dropzone && !dropzone.classList.contains('correct')) {
-                        dropzone.classList.add('drag-over');
-                    }
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                // Solo iluminar si la zona está vacía
+                if (!zone.hasChildNodes()) {
+                    zone.classList.add('over');
                 }
-            }
+            });
 
-            function handleTouchEnd(e) {
-                if(!touchItem) return;
-                
-                touchItem.style.pointerEvents = 'none';
-                let elemBelow = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-                touchItem.style.pointerEvents = 'auto';
-                
-                let dropzone = elemBelow ? elemBelow.closest('.dropzone') : null;
-                
-                if(dropzone && !dropzone.classList.contains('correct')) {
-                    const dropId = dropzone.getAttribute('data-id');
-                    const dragId = touchItem.getAttribute('data-id');
-                    
-                    if(dropId === dragId) {
-                        handleCorrectDrop(dropzone, touchItem);
-                    } else {
-                        handleIncorrectDrop(touchItem);
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('over');
+
+                const draggable = document.querySelector('.dragging');
+                if (!draggable || zone.hasChildNodes()) return;
+
+                const matchId = draggable.getAttribute('data-match');
+                const targetId = zone.getAttribute('data-target');
+
+                if (matchId === targetId) {
+                    // Acierto
+                    zone.appendChild(draggable);
+                    draggable.draggable = false;
+                    draggable.style.cursor = 'default';
+                    zone.classList.add('correct');
+                    correctCount++;
+
+                    // Comprobar victoria
+                    if (correctCount === totalMatches) {
+                        setTimeout(() => {
+                            // Mostrar el popup centralizado
+                            document.getElementById('overlay-exito').style.display = 'flex';
+                        }, 500);
                     }
                 } else {
-                    revertItemPosition(touchItem);
+                    // Error: efecto visual y retorno
+                    draggable.classList.add('flash-red');
+                    setTimeout(() => {
+                        draggable.classList.remove('flash-red');
+                    }, 400);
                 }
-                
-                dropzones.forEach(z => z.classList.remove('drag-over'));
-                touchItem = null;
-            }
-
-
-            // --- FUNCIONES COMUNES (Éxito y Error) ---
-
-            function handleCorrectDrop(dropzone, item) {
-                dropzone.classList.add('correct');
-                const slot = dropzone.querySelector('.drop-slot');
-                
-                // Limpiar estilos absolutos (si venía de táctil)
-                resetItemStyles(item);
-                
-                // Acoplar a la zona
-                slot.appendChild(item);
-                
-                // Bloquear elemento
-                item.classList.add('locked');
-                item.classList.remove('neon-bg-hover');
-                item.setAttribute('draggable', 'false');
-                
-                // Comprobar victoria
-                correctCount++;
-                if (correctCount === totalItems) {
-                    showSuccessPanel();
-                }
-            }
-            
-            function handleIncorrectDrop(item) {
-                // Aplicar clase de animación de error
-                item.classList.add('error-shake');
-                revertItemPosition(item);
-                
-                // Quitar clase tras finalizar animación
-                setTimeout(() => {
-                    item.classList.remove('error-shake');
-                }, 400); // 400ms coincide con la duración keyframe en css
-            }
-            
-            function revertItemPosition(item) {
-                resetItemStyles(item);
-                if(originalParent) {
-                    originalParent.appendChild(item);
-                }
-            }
-
-            function resetItemStyles(item) {
-                item.style.position = 'static';
-                item.style.width = '';
-                item.style.height = '';
-                item.style.left = '';
-                item.style.top = '';
-                item.style.zIndex = '';
-            }
-
-            function showSuccessPanel() {
-                successPanel.classList.remove('hidden');
-            }
-            
-            // Randomizar el orden de las fichas iniciales para aumentar jugabilidad
-            const conceptsContainer = document.getElementById('concepts-container');
-            for (let i = conceptsContainer.children.length; i >= 1; i--) {
-                // Solo mover los items (excluir el título h2)
-                if (conceptsContainer.children[i] && conceptsContainer.children[i].tagName !== 'H2') {
-                    conceptsContainer.appendChild(conceptsContainer.children[Math.random() * i | 1]);
-                }
-            }
+            });
         });
     </script>
 </body>
