@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión 2: Reparando el Ensamblaje</title>
+    <style>
+        body {
+            background-color: #0A140F;
+            color: #00FF41;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .instructions {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 30px;
+            color: #b0e5c1;
+        }
+        .game-container {
+            display: flex;
+            gap: 30px;
+            max-width: 900px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .draggables {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 200px;
+        }
+        .draggable {
+            background-color: rgba(10, 20, 15, 0.95);
+            border: 1px solid #00FF41;
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            cursor: grab;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+            user-select: none;
+            font-weight: bold;
+            font-size: 15px;
+            transition: transform 0.1s;
+        }
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+        .code-editor {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00FF41;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            font-size: 16px;
+            line-height: 1.8;
+            flex: 1;
+            white-space: pre-wrap;
+        }
+        .dropzone {
+            display: inline-block;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px dashed #00FF41;
+            border-radius: 4px;
+            min-width: 90px;
+            height: 24px;
+            vertical-align: middle;
+            text-align: center;
+            line-height: 24px;
+            color: transparent;
+            transition: all 0.2s;
+        }
+        .dropzone.over {
+            background-color: rgba(0, 255, 65, 0.2);
+            border: 2px solid #00FF41;
+        }
+        .dropzone.correct {
+            border: none;
+            background: transparent;
+            color: #00FF41;
+            font-weight: bold;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        .flash-red {
+            border-color: #FF003C !important;
+            box-shadow: 0 0 10px rgba(255, 0, 60, 0.8) !important;
+            color: #FF003C !important;
+            animation: shake 0.4s ease-in-out;
+        }
+        #overlay-exito {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        #mensaje-exito {
+            background-color: rgba(10, 20, 15, 0.95);
+            border: 2px solid #00FF41;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.6);
+            color: #00FF41;
+            text-align: center;
+            z-index: 9999;
+            max-width: 80%;
+        }
+        #mensaje-exito h3 {
+            margin-top: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+        #mensaje-exito strong {
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px #00FF41;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Auditoría: Reparando el Ensamblaje</h2>
+    <div class="instructions">
+        Faltan instrucciones clave en la subclase MessagePost. Arrastra los bloques de código correctos a los huecos para inicializar el objeto y redefinir sus métodos.
+    </div>
+    
+    <div class="game-container">
+        <!-- Fichas -->
+        <div class="draggables" id="draggables-container">
+            <div class="draggable" draggable="true" data-match="extends">extends</div>
+            <div class="draggable" draggable="true" data-match="super">super</div>
+            <div class="draggable" draggable="true" data-match="super">super</div>
+            <div class="draggable" draggable="true" data-match="override">@Override</div>
+            <div class="draggable" draggable="true" data-match="this">this</div>
+            <div class="draggable" draggable="true" data-match="public">public</div>
+        </div>
+
+        <!-- Editor de Código -->
+        <div class="code-editor">
+public class MessagePost <div class="dropzone" data-target="extends"></div> Post {
+    private String message;
+
+    public MessagePost(String author, String text) {
+        <div class="dropzone" data-target="super"></div>(author);
+        this.message = text;
+    }
+
+    <div class="dropzone" data-target="override"></div>
+    public void display() {
+        <div class="dropzone" data-target="super"></div>.display();
+        System.out.println(message);
+    }
+}
+        </div>
+    </div>
+
+    <!-- Overlay de victoria -->
+    <div id="overlay-exito">
+        <div id="mensaje-exito">
+            <h3>¡Ensamblaje Reparado!</h3>
+            <p>Los constructores y métodos se han sincronizado.</p>
+            <br>
+            <p>CÓDIGO DE ANULACIÓN: <strong>SUPER</strong></p>
+        </div>
+    </div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone');
+        let correctCount = 0;
+        const totalMatches = 4;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                if (!zone.hasChildNodes() && !zone.classList.contains('correct')) {
+                    zone.classList.add('over');
+                }
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('over');
+            });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('over');
+                
+                const draggable = document.querySelector('.dragging');
+                if (!draggable || zone.classList.contains('correct')) return;
+
+                const matchId = draggable.getAttribute('data-match');
+                const targetId = zone.getAttribute('data-target');
+
+                // Si acierta
+                if (matchId === targetId) {
+                    zone.textContent = draggable.textContent;
+                    zone.classList.add('correct');
+                    draggable.style.display = 'none'; // Desaparece de la lista
+                    correctCount++;
+                    
+                    if (correctCount === totalMatches) {
+                        setTimeout(() => {
+                            document.getElementById('overlay-exito').style.display = 'flex';
+                        }, 500);
+                    }
+                } else {
+                    // Si falla
+                    draggable.classList.add('flash-red');
+                    setTimeout(() => {
+                        draggable.classList.remove('flash-red');
+                    }, 400);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
