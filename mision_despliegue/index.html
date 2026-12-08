@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión 3: Despliegue y Documentación</title>
+    <style>
+        body {
+            background-color: #0A140F;
+            color: #00FF41;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+            text-align: center;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .instructions {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 30px;
+            color: #b0e5c1;
+        }
+
+        .quiz-container {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00FF41;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background-color: #050a07;
+            padding: 15px;
+            border-left: 3px solid #00FF41;
+            font-family: monospace;
+            margin: 15px 0;
+            color: #b0e5c1;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: rgba(10, 20, 15, 0.95);
+            border: 1px solid #00FF41;
+            border-radius: 4px;
+            padding: 15px;
+            color: #00FF41;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .progress-bar {
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #b0e5c1;
+        }
+
+        /* Animación de error */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .flash-red {
+            border-color: #FF003C !important;
+            background-color: rgba(255, 0, 60, 0.1) !important;
+            color: #FF003C !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Overlay superpuesto de victoria */
+        #overlay-exito {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9998;
+            display: none; /* flex cuando se gana */
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mensaje-exito {
+            background-color: rgba(10, 20, 15, 0.95);
+            border: 2px solid #00FF41;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.6);
+            color: #00FF41;
+            text-align: center;
+            z-index: 9999;
+            max-width: 80%;
+        }
+
+        #mensaje-exito h3 {
+            margin-top: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+
+        #mensaje-exito strong {
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px #00FF41;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Terminal de Auditoría</h2>
+    <div class="instructions">
+        Verifica el comportamiento dinámico del código y aprueba los estándares de documentación para reiniciar el servidor.
+    </div>
+
+    <div class="quiz-container">
+        <div class="progress-bar" id="progress-bar">Procesando amenaza: 1 de 3</div>
+        <div id="question-container">
+            <!-- La pregunta se inyectará aquí con JS -->
+        </div>
+    </div>
+
+    <!-- Mensaje final superpuesto -->
+    <div id="overlay-exito">
+        <div id="mensaje-exito">
+            <h3>¡Parche Aprobado!</h3>
+            <p>Servidor listo para reinicio. Núcleo estable al 100%.</p>
+            <br>
+            <p>CÓDIGO DE DESBLOQUEO FINAL: <strong>JAVADOC</strong></p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Declaramos una variable polimórfica genérica y guardamos un mensaje. Si el sistema ejecuta la instrucción <span style='color:#fff'>p.display();</span>, ¿qué sucederá exactamente en tiempo de ejecución?",
+                code: "Post p = new MessagePost(\"Ana\", \"Alerta\");\np.display();",
+                options: [
+                    { text: "Se ejecutará el método display() de MessagePost (por el tipo dinámico del objeto en memoria).", correct: true },
+                    { text: "Se ejecutará el método display() de Post (por el tipo estático declarado).", correct: false },
+                    { text: "Dará un error de compilación por pérdida de tipos al usar una variable genérica.", correct: false },
+                    { text: "Se ejecutarán ambos métodos secuencialmente.", correct: false }
+                ]
+            },
+            {
+                text: "El sistema necesita filtrar y procesar solo las fotografías de una lista genérica. ¿Qué instrucción condicional debes usar para comprobar de forma segura si la variable 'p' contiene realmente una instancia de la clase PhotoPost antes de forzar su conversión (cast)?",
+                code: null,
+                options: [
+                    { text: "if (p extends PhotoPost)", correct: false },
+                    { text: "if (p instanceof PhotoPost)", correct: true },
+                    { text: "if (p == PhotoPost)", correct: false },
+                    { text: "if (p implements PhotoPost)", correct: false }
+                ]
+            },
+            {
+                text: "El parche funciona y el servidor está a punto de reiniciarse. Para cumplir los estándares de producción, debes documentar la función que calcula el número total de likes. ¿Qué etiqueta del estándar JavaDoc es obligatoria para describir el valor devuelto por el método?",
+                code: null,
+                options: [
+                    { text: "@param", correct: false },
+                    { text: "@author", correct: false },
+                    { text: "@return", correct: true },
+                    { text: "@value", correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        const questionContainer = document.getElementById("question-container");
+        const progressBar = document.getElementById("progress-bar");
+        const overlay = document.getElementById("overlay-exito");
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            progressBar.textContent = `Procesando amenaza: ${currentQuestionIndex + 1} de ${questions.length}`;
+
+            // Mezclar opciones aleatoriamente para que no siempre estén en el mismo orden
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+            let html = `<div class="question-text">${q.text}</div>`;
+            if (q.code) {
+                html += `<div class="code-block">${q.code}</div>`;
+            }
+
+            html += `<div class="options-grid">`;
+            shuffledOptions.forEach((opt, index) => {
+                html += `<button class="option-btn" onclick="checkAnswer(this, ${opt.correct})">> ${opt.text}</button>`;
+            });
+            html += `</div>`;
+
+            questionContainer.innerHTML = html;
+        }
+
+        function checkAnswer(buttonElement, isCorrect) {
+            if (isCorrect) {
+                // Acierto
+                buttonElement.style.backgroundColor = 'rgba(0, 255, 65, 0.3)';
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < questions.length) {
+                        loadQuestion();
+                    } else {
+                        // Fin del juego
+                        overlay.style.display = 'flex';
+                    }
+                }, 400);
+            } else {
+                // Fallo
+                buttonElement.classList.add('flash-red');
+                setTimeout(() => {
+                    buttonElement.classList.remove('flash-red');
+                }, 400);
+            }
+        }
+
+        // Iniciar el juego
+        loadQuestion();
+    </script>
+</body>
+</html>
