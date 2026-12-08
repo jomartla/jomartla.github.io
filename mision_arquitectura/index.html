@@ -260,12 +260,12 @@
     <div class="game-container">
         <!-- Panel Izquierdo: Conceptos Arrastrables con Distractores -->
         <div class="draggables" id="draggables-container">
-            <div class="draggable" draggable="true" data-match="1">extends</div>
-            <div class="draggable" draggable="true" data-match="2">Superclase</div>
             <div class="draggable" draggable="true" data-match="3">protected</div>
-            <div class="draggable" draggable="true" data-match="4">private</div>
-            <div class="draggable" draggable="true" data-match="x">public</div> <!-- Distractor -->
             <div class="draggable" draggable="true" data-match="y">implements</div> <!-- Distractor -->
+            <div class="draggable" draggable="true" data-match="4">private</div>
+            <div class="draggable" draggable="true" data-match="1">extends</div>
+            <div class="draggable" draggable="true" data-match="x">public</div> <!-- Distractor -->
+            <div class="draggable" draggable="true" data-match="2">Superclase</div>
         </div>
 
         <!-- Panel Derecho: Zonas de definición de POO Avanzada -->
@@ -304,12 +304,32 @@
     </div>
 
     <script>
-        const draggables = document.querySelectorAll('.draggable');
+        const draggablesContainer = document.getElementById('draggables-container');
+        const draggables = Array.from(draggablesContainer.querySelectorAll('.draggable'));
         const dropzones = document.querySelectorAll('.dropzone');
         const errorMessage = document.getElementById('error-message');
         const ERROR_TEXT = '[ ERROR DE SINTAXIS ] Concepto incompatible. Revisa la jerarquía y vuelve a intentarlo.';
         let correctCount = 0;
         const totalMatches = 4; // Solo 4 son correctos (hay 2 distractores)
+
+        // Barajar las fichas al iniciar evitando que queden alineadas con su orden de solución
+        function shuffleDraggables() {
+            const targetOrder = Array.from(dropzones).map(z => z.getAttribute('data-target'));
+            let attempts = 0;
+            do {
+                for (let i = draggables.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [draggables[i], draggables[j]] = [draggables[j], draggables[i]];
+                }
+                attempts++;
+            } while (
+                attempts < 10 &&
+                targetOrder.every((target, idx) => draggables[idx].getAttribute('data-match') === target)
+            );
+            draggables.forEach(item => draggablesContainer.appendChild(item));
+        }
+
+        shuffleDraggables();
 
         function showError() {
             errorMessage.textContent = ERROR_TEXT;
